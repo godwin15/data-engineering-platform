@@ -15,7 +15,7 @@ quality:
 	@set -a; . ./.env; set +a; CLICKHOUSE_HOST=localhost CLICKHOUSE_PORT=8123 PYTHONPATH=. $(PYTHON) -m data_quality.runner
 
 health:
-	@set -a; . ./.env; set +a; CLICKHOUSE_HOST=localhost CLICKHOUSE_PORT=8123 PYTHONPATH=. $(PYTHON) -m platform_health.console
+	@set -a; . ./.env; set +a; CLICKHOUSE_HOST=localhost CLICKHOUSE_PORT=8123 PYTHONPATH=. $(PYTHON) -m platform_health.console --silver-only --state runtime/silver_health.db
 
 lineage:
 	PYTHONPATH=. $(PYTHON) -m platform_health.console --lineage
@@ -36,3 +36,7 @@ demo:
 .PHONY: schema
 schema:
 	$(PYTHON) scripts/discover_bronze_schema.py $(FILE) --table $(TABLE)
+
+.PHONY: lineage-check
+lineage-check:
+	PYTHONPATH=. $(PYTHON) scripts/demo_lineage_validation.py

@@ -24,6 +24,6 @@ with DAG(
             "cd /opt/airflow && "
             "PYTHONPATH=/opt/airflow "
             "python -m platform_health.console "
-            "--state /opt/airflow/logs/platform_health.db"
+            "--silver-only --state /opt/airflow/logs/silver_health.db"
         ),
     )
