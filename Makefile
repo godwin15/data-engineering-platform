@@ -32,3 +32,7 @@ demo:
 	$(MAKE) lineage
 	@echo "=== PLATFORM HEALTH ==="
 	$(MAKE) health
+
+.PHONY: schema
+schema:
+	$(PYTHON) scripts/discover_bronze_schema.py $(FILE) --table $(TABLE)
