@@ -77,6 +77,7 @@ def main():
         default="runtime/platform_health.db",
     )
 
+    parser.add_argument("--silver-only", action="store_true")
     args = parser.parse_args()
 
     graph, errors = build_lineage()
@@ -105,7 +106,7 @@ def main():
     store = HealthStore(args.state)
 
     try:
-        metrics = collector.collect(graph.nodes)
+        metrics = collector.collect([t for t in graph.nodes if t.split(".")[-1].startswith("silver_")] if args.silver_only else graph.nodes)
         previous = store.latest_metrics()
 
         alerts = detect_anomalies(

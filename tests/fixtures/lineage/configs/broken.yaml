@@ -1,0 +1,4 @@
+models:
+  - target: wealth_management.silver_orphan_demo
+    sources:
+      - wealth_management.missing_source_demo

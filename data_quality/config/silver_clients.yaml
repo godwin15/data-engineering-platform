@@ -17,10 +17,6 @@ checks:
   - client_id
   - processing_date
   severity: ERROR
-- name: client_row_count
-  type: row_count_reconciliation
-  expected_count: 210
-  severity: WARNING
 - name: client_id_required
   type: null_check
   column: client_id

@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 from data_quality.schema import discover_configs
+from data_quality.automatic import discover_automatic_checks
 from data_quality.engine import QualityEngine
 from data_quality.adapters.clickhouse import ClickHouseCountAdapter
 
@@ -20,7 +21,10 @@ logger = logging.getLogger("data_quality")
 
 
 def run_quality_checks(config_dir=DEFAULT_CONFIG):
-    checks = discover_configs(config_dir)
+    if Path(config_dir).resolve() == DEFAULT_CONFIG.resolve():
+        checks = discover_automatic_checks(config_dir)
+    else:
+        checks = discover_configs(config_dir)
 
     if not checks:
         raise ValueError("No quality checks discovered")

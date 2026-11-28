@@ -41,14 +41,62 @@ class ClickHouseCountAdapter:
                 ")"
             )
 
+
         elif check.check_type == "row_count_reconciliation":
-            expected = params["expected_count"]
+            if "source_table" in params:
+                source_table = validate_identifier(
+                    params["source_table"], "source_table"
+                )
 
-            if type(expected) is not int or expected < 0:
-                raise ValueError(
-                    "expected_count must be a nonnegative integer")
+                keys = [
+                    validate_identifier(c, "key column")
+                    for c in params["columns"]
+                ]
 
-            query = f"SELECT abs(toInt64(count()) - {expected}) FROM {target}"
+                required = [
+                    validate_identifier(c, "required column")
+                    for c in params["required_columns"]
+                ]
+
+                if not keys or not required:
+                    raise ValueError("Missing reconciliation columns")
+
+                conditions = [
+                    f"{c} IS NOT NULL" for c in required
+                ]
+
+                conditions += [
+                    "match(assumeNotNull(processing_date), "
+                    "'^[0-9]{4}-[0-9]{2}-[0-9]{2}$')",
+                    "isNotNull(parseDateTimeBestEffortOrNull("
+                    "assumeNotNull(processing_date)))",
+                ]
+
+                query = f"""
+                    SELECT abs(
+                        toInt64((
+                            SELECT uniqExact(tuple({", ".join(keys)}))
+                            FROM {database}.{source_table}
+                            WHERE {" AND ".join(conditions)}
+                        ))
+                        -
+                        toInt64((
+                            SELECT count() FROM {target}
+                        ))
+                    )
+                """
+            else:
+                expected = params["expected_count"]
+
+                if type(expected) is not int or expected < 0:
+                    raise ValueError(
+                        "expected_count must be a nonnegative integer"
+                    )
+
+                query = (
+                    f"SELECT abs(toInt64(count()) - {expected}) "
+                    f"FROM {target}"
+                )
 
         elif check.check_type == "range_check":
             column = validate_identifier(params["column"], "column")

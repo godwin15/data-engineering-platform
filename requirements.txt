@@ -1,0 +1,7 @@
+pandas==3.0.6
+Faker==40.43.0
+pyarrow==26.0.0
+minio==7.2.20
+clickhouse-connect==1.11.0
+PyYAML==6.0.3
+sqlglot==30.34.0

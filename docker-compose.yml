@@ -86,6 +86,7 @@ services:
       - ./configs:/opt/airflow/configs
       - ./scripts:/opt/airflow/scripts
       - ./data_quality:/opt/airflow/data_quality:ro
+      - ./platform_health:/opt/airflow/platform_health:ro
       - ./sql:/opt/airflow/sql
 
     command: webserver
@@ -117,6 +118,7 @@ services:
       - ./configs:/opt/airflow/configs
       - ./scripts:/opt/airflow/scripts
       - ./data_quality:/opt/airflow/data_quality:ro
+      - ./platform_health:/opt/airflow/platform_health:ro
       - ./sql:/opt/airflow/sql
 
     command: scheduler
