@@ -43,7 +43,12 @@ def detect_anomalies(metrics, graph, previous, config, parser_errors=None):
         age = metric["freshness_hours"]
         size = metric["storage_bytes"]
 
-        freshness = config["freshness"]
+        freshness = {
+            **config["freshness"],
+            **config.get("table_schedules", {}).get(
+                table.split(".")[-1], {}
+            ),
+        }
         volume = config["volume"]
         storage = config["storage"]
 
