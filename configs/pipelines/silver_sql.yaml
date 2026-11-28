@@ -3,23 +3,106 @@ models:
     sql_file: sql/silver/load_silver_clients.sql
     target: silver_clients
     key: client_id
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - client_id
+      - processing_date
+      source_table: bronze_clients
+      references: {}
+      required_source_columns:
+      - organisation_id
+      - client_id
+      - processing_date
+      - client_name
   accounts:
     sql_file: sql/silver/load_silver_accounts.sql
     target: silver_accounts
     key: account_id
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - account_id
+      - processing_date
+      source_table: bronze_accounts
+      references:
+        client_id: silver_clients
+      required_source_columns:
+      - organisation_id
+      - account_id
+      - processing_date
+      - client_id
   portfolios:
     sql_file: sql/silver/load_silver_portfolios.sql
     target: silver_portfolios
     key: portfolio_id
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - portfolio_id
+      - processing_date
+      source_table: bronze_portfolios
+      references:
+        account_id: silver_accounts
+      required_source_columns:
+      - organisation_id
+      - portfolio_id
+      - processing_date
+      - account_id
   securities:
     sql_file: sql/silver/load_silver_securities.sql
     target: silver_securities
     key: security_id
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - security_id
+      - processing_date
+      source_table: bronze_securities
+      references: {}
+      required_source_columns:
+      - organisation_id
+      - security_id
+      - processing_date
   holdings:
     sql_file: sql/silver/load_silver_holdings.sql
     target: silver_holdings
     key: holding_id
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - holding_id
+      - processing_date
+      source_table: bronze_holdings
+      references:
+        portfolio_id: silver_portfolios
+        security_id: silver_securities
+      required_source_columns:
+      - organisation_id
+      - holding_id
+      - processing_date
+      - portfolio_id
+      - security_id
   transactions:
     sql_file: sql/silver/load_silver_transactions.sql
     target: silver_transactions
     key: transaction_id
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - transaction_id
+      - processing_date
+      source_table: bronze_transactions
+      references:
+        account_id: silver_accounts
+      required_source_columns:
+      - organisation_id
+      - transaction_id
+      - processing_date
+      - account_id

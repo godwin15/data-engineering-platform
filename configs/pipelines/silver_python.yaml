@@ -6,6 +6,18 @@ models:
       advisor_name: Nullable(String)
       specialization: Nullable(String)
       status: Nullable(String)
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - advisor_id
+      - processing_date
+      source_table: bronze_advisors
+      references: {}
+      required_source_columns:
+      - organisation_id
+      - advisor_id
+      - processing_date
   fees:
     key: fee_id
     columns:
@@ -14,6 +26,20 @@ models:
       fee_type: Nullable(String)
       fee_amount: Nullable(Float64)
       currency: Nullable(String)
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - fee_id
+      - processing_date
+      source_table: bronze_fees
+      references:
+        account_id: silver_accounts
+      required_source_columns:
+      - organisation_id
+      - fee_id
+      - processing_date
+      - account_id
   statements:
     key: statement_id
     columns:
@@ -25,6 +51,20 @@ models:
       total_fees: Nullable(Float64)
       ending_balance: Nullable(Float64)
       currency: Nullable(String)
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - statement_id
+      - processing_date
+      source_table: bronze_statements
+      references:
+        account_id: silver_accounts
+      required_source_columns:
+      - organisation_id
+      - statement_id
+      - processing_date
+      - account_id
   trades:
     key: trade_id
     columns:
@@ -35,3 +75,19 @@ models:
       quantity: Nullable(Int64)
       price: Nullable(Float64)
       trade_value: Nullable(Float64)
+    quality:
+      tenant_column: organisation_id
+      primary_key:
+      - organisation_id
+      - trade_id
+      - processing_date
+      source_table: bronze_trades
+      references:
+        account_id: silver_accounts
+        security_id: silver_securities
+      required_source_columns:
+      - organisation_id
+      - trade_id
+      - processing_date
+      - account_id
+      - security_id

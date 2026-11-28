@@ -1,11 +1,12 @@
 import math
 from collections import Counter
+from data_quality.automatic import discover_automatic_checks
 
 from data_quality.schema import discover_configs, validate_identifier
 
 
 def main():
-    checks = discover_configs("data_quality/config")
+    checks = discover_automatic_checks("data_quality/config")
     tables = {check.table for check in checks}
 
     required_types = {
@@ -71,11 +72,35 @@ def main():
             ):
                 validate_identifier(params[field], field)
 
-        if kind == "row_count_reconciliation":
-            count = params["expected_count"]
 
-            if type(count) is not int or count < 0:
-                raise ValueError(f"Invalid expected count: {identity}")
+        if kind == "row_count_reconciliation":
+            if "source_table" in params:
+                validate_identifier(
+                    params["source_table"], "source_table"
+                )
+
+                for field in ("columns", "required_columns"):
+                    values = params[field]
+
+                    if not isinstance(values, list) or not values:
+                        raise ValueError(f"Invalid {field}: {identity}")
+
+                    for column in values:
+                        validate_identifier(column, field)
+
+                if "organisation_id" not in params["columns"]:
+                    raise ValueError(f"Missing tenant key: {identity}")
+
+                if not set(params["columns"]).issubset(
+                    params["required_columns"]
+                ):
+                    raise ValueError(f"Missing required keys: {identity}")
+
+            else:
+                count = params["expected_count"]
+
+                if type(count) is not int or count < 0:
+                    raise ValueError(f"Invalid expected count: {identity}")
 
         if kind == "range_check":
             minimum = params.get("min")
